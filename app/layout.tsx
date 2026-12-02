@@ -67,15 +67,23 @@ const tourViewerScript = `
   }
 `;
 
+const portfolioTitle = "Justin Bucod — Portfolio";
+const portfolioDescription =
+  "Projects and learning by Justin Bucod, an IT student interested in software development, networking, and databases.";
+
 export const metadata: Metadata = {
-  title: "Justin Bucod | IT Student Portfolio",
-  description:
-    "A portfolio of projects, practical learning, and growing skills in networking, web development, and databases.",
+  title: portfolioTitle,
+  description: portfolioDescription,
   openGraph: {
-    title: "Justin Bucod | IT Student Portfolio",
-    description:
-      "Projects, practical learning, and growing skills in networking, web development, and databases.",
+    title: portfolioTitle,
+    description: portfolioDescription,
+    siteName: "Justin Bucod — Portfolio",
     type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: portfolioTitle,
+    description: portfolioDescription,
   },
 };
 
