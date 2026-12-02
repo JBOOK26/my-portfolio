@@ -1,6 +1,6 @@
 import Link from "next/link";
 import ContributionsCalendar from "./contributions-calendar";
-import HeroNetwork from "./hero-network";
+import FloatingCode from "./floating-code";
 import ProjectShowcase from "./project-showcase";
 import SiteFooter from "./site-footer";
 import SiteHeader from "./site-header";
@@ -30,7 +30,7 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-side">
-            <HeroNetwork />
+            <FloatingCode />
             <aside className="hero-aside" aria-label="Areas of interest">
               <p className="section-kicker">AREAS OF INTEREST</p>
               <ul><li>Software development</li><li>Networking</li><li>Databases</li></ul>
