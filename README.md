@@ -1,6 +1,6 @@
 # IT Student Portfolio
 
-A responsive, single-page portfolio built with Next.js App Router, React, TypeScript, CSS, and lucide-react.
+A responsive portfolio and resume page built with Next.js App Router, React, TypeScript, CSS, and lucide-react.
 
 ## Requirements
 
@@ -26,15 +26,16 @@ To run the production build locally, use `npm run start` after `npm run build`.
 
 ## Updating portfolio content
 
-- Edit the `projects` array in `app/projects.ts` to add or update curated project cards. Include a verified public repository URL, concise evidence-based description, technologies confirmed by the repository, a status, and a featured flag. Use `screenshotPath` for an image stored under `public/`; set unavailable screenshots and demo URLs to `null`.
-- Add only real public contact details and profile URLs. The email action and social links remain hidden until their URLs are provided.
+- Edit the `projects` and `moreRepositories` arrays in `app/projects.ts` to add or update public repository links. Project cards use verified descriptions and technologies, a status, and a featured flag. Use `screenshotPath` for an image stored under `public/`; set unavailable screenshots and demo URLs to `null`.
+- Add only real public contact details and profile URLs. The current contact links are in `app/page.tsx`.
 - Project links open in a new tab; demo buttons are shown only when a real demo URL is set.
+- Update tour times and photo details in `app/tour-data.ts`. Each photo has an 800px-wide thumbnail for the gallery and a larger image for the viewer; both are bundled from `public/images/tour/`.
 - Replace or supplement `app/icon.svg` with a personal icon if desired. Add screenshots to `public/` only when they are available and properly licensed.
-- Add a resume only when a real, current document is ready to publish.
+- Replace `public/Justin_Bucod_Resume.pdf` when the resume needs updating; `/resume` displays and links to that file.
 
 ### Manual GitHub project review
 
-GitHub project reviews are performed only when requested; this portfolio does not monitor repositories continuously or update itself automatically. During a requested review, inspect only repositories that are accessible, compare verified repository contents with `app/projects.ts`, and recommend additions, updates, featured changes, or removals. Update the curated data only when repository details and links can be verified. Public search results do not imply access to private repositories or every repository on an account.
+GitHub project reviews are performed only when requested; this portfolio does not monitor repositories continuously or update itself automatically. During a requested review, inspect accessible repositories, compare their contents with `app/projects.ts`, and update the list using verified details. Private repositories are not included.
 
 StockPilot is described as a PHP inventory management system developed with XAMPP and MySQL/MariaDB, including inventory workflows, activity logs, price history, and database triggers. It is not currently listed because no matching public repository was found during this review; add it to the portfolio only after its repository and details can be verified.
 

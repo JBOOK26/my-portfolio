@@ -1,17 +1,11 @@
 import Link from "next/link";
-import { Braces } from "lucide-react";
 
 export default function NotFound() {
   return (
     <>
       <header className="not-found-header">
         <Link className="brand" href="/" aria-label="Return to justin's portfolio home">
-          <span className="brand-mark" aria-hidden="true">
-            <Braces size={23} />
-          </span>
-          <span>
-            justin<span className="brand-dot">'s</span> portfolio
-          </span>
+          <span>Justin Bucod<span className="brand-dot">.</span></span>
         </Link>
       </header>
 

@@ -20,6 +20,7 @@ async function fetchYearContributions(year: number, throughDate: string) {
     {
       headers: { "User-Agent": "my-portfolio-contributions-calendar" },
       next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(8000),
     },
   );
 
@@ -78,12 +79,6 @@ function getContributionData(
     weekStart <= calendarEnd;
     weekStart.setUTCDate(weekStart.getUTCDate() + 7), week += 1
   ) {
-    const month = weekStart.toLocaleString("en", { month: "short", timeZone: "UTC" });
-    const previousWeek = weeks[week - 1]?.[0];
-    if (week === 0 || previousWeek?.date.slice(0, 7) !== weekStart.toISOString().slice(0, 7)) {
-      monthLabels.push({ month, week });
-    }
-
     const currentWeek: ContributionDay[] = [];
     for (let day = 0; day < 7; day += 1) {
       const date = new Date(weekStart);
@@ -94,6 +89,9 @@ function getContributionData(
 
       currentWeek.push(contributionDay);
       if (date >= rangeStart && date <= today) {
+        if (date.getUTCDate() === 1) {
+          monthLabels.push({ month: date.toLocaleString("en", { month: "short", timeZone: "UTC" }), week });
+        }
         if (!yearDays.get(date.getUTCFullYear())?.has(dateString)) {
           throw new Error(`GitHub contribution data is missing ${dateString}.`);
         }
@@ -118,10 +116,20 @@ function getContributionData(
     throw new Error("GitHub contribution data did not include the full date range.");
   }
 
+  // Reserve two columns for each label and keep the final label within the grid.
+  const visibleMonthLabels: ContributionData["monthLabels"] = [];
+  for (const label of monthLabels) {
+    const week = Math.min(label.week, weeks.length - 2);
+    const previous = visibleMonthLabels.at(-1);
+    if (!previous || week - previous.week >= 2) {
+      visibleMonthLabels.push({ ...label, week });
+    }
+  }
+
   return {
     days,
     weeks,
-    monthLabels,
+    monthLabels: visibleMonthLabels,
     yearTotal: totalMatch ? Number(totalMatch[1].replaceAll(",", "")) : null,
     year,
   };
@@ -136,13 +144,13 @@ function ContributionSection({ data }: { data: ContributionData | null }) {
     >
       <div className="section-heading heading-row">
         <div>
-          <p className="section-kicker">MY OPEN-SOURCE ACTIVITY</p>
+          <p className="section-kicker">MY GITHUB ACTIVITY</p>
           <h2 id="activity-title">
             GitHub <span className="muted-heading">contributions.</span>
           </h2>
         </div>
         <p className="heading-aside">
-          A live look at my coding activity over the past year, synced from GitHub.
+          A look at my contributions over the past year, updated from GitHub.
         </p>
       </div>
 
@@ -150,79 +158,75 @@ function ContributionSection({ data }: { data: ContributionData | null }) {
         {data ? (
           <>
             <div className="contribution-summary">
-              <p>
-                <strong>
-                  {data.yearTotal === null
-                    ? "Contribution activity"
-                    : `${data.yearTotal.toLocaleString()} contributions`}
-                </strong>
-                {data.yearTotal !== null && <span> in {data.year}</span>}
-              </p>
+              <div>
+                <strong>Contribution activity</strong>
+                <p>{data.yearTotal === null ? "The past 365 days" : `${data.yearTotal.toLocaleString()} contributions in ${data.year} · Past 365 days shown`}</p>
+              </div>
               <a href={profileUrl} target="_blank" rel="noopener noreferrer">
-                View GitHub profile <span aria-hidden="true">↗</span>
+                View GitHub profile
               </a>
             </div>
 
-            <div className="contribution-scroll">
+            <div className="contribution-scroll" tabIndex={0} role="region" aria-label="Scrollable GitHub contribution calendar">
               <div className="contribution-calendar">
-                <div
-                  className="contribution-months"
-                  style={{ gridTemplateColumns: `repeat(${data.weeks.length}, 12px)` }}
-                  aria-hidden="true"
-                >
-                  {data.monthLabels.map(({ month, week }) => (
-                    <span key={`${month}-${week}`} style={{ gridColumnStart: week + 1 }}>
-                      {month}
-                    </span>
-                  ))}
+                <div className="contribution-days-labels" aria-hidden="true">
+                  <span>Mon</span><span>Wed</span><span>Fri</span>
                 </div>
-                <div
-                  className="contribution-grid"
-                  role="group"
-                  aria-label="Daily GitHub contribution activity for the past year"
-                  style={{ gridTemplateColumns: `repeat(${data.weeks.length}, 12px)` }}
-                >
-                  {data.weeks.flatMap((week) =>
-                    week.map(({ date, level }) => {
-                      const isInRange = data.days.some((day) => day.date === date);
-                      const description =
-                        level === 0
+                <div className="contribution-chart">
+                  <div
+                    className="contribution-months"
+                    style={{ gridTemplateColumns: `repeat(${data.weeks.length}, 12px)` }}
+                    aria-hidden="true"
+                  >
+                    {data.monthLabels.map(({ month, week }) => (
+                      <span key={`${month}-${week}`} style={{ gridColumn: `${week + 1} / span 2` }}>
+                        {month}
+                      </span>
+                    ))}
+                  </div>
+                  <div
+                    className="contribution-grid"
+                    role="img"
+                    aria-label="GitHub contribution activity over the past 365 days. The color of each square indicates the level of activity."
+                    style={{ gridTemplateColumns: `repeat(${data.weeks.length}, 12px)` }}
+                  >
+                    {data.weeks.flatMap((week) =>
+                      week.map(({ date, level }) => {
+                        const isInRange = date >= data.days[0].date && date <= data.days[data.days.length - 1].date;
+                        const description = level === 0
                           ? `${date}: no contributions`
                           : `${date}: contribution activity level ${level} of 4`;
 
-                      return (
-                        <span
-                          key={date}
-                          className={`contribution-day contribution-level-${level}${isInRange ? "" : " contribution-day-outside"}`}
-                          title={isInRange ? description : undefined}
-                          aria-label={isInRange ? description : undefined}
-                          aria-hidden={isInRange ? undefined : true}
-                        />
-                      );
-                    }),
-                  )}
+                        return (
+                          <span
+                            key={date}
+                            className={`contribution-day contribution-level-${level}${isInRange ? "" : " contribution-day-outside"}`}
+                            title={isInRange ? description : undefined}
+                          />
+                        );
+                      }),
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="contribution-legend" aria-label="Contribution activity legend">
-              <span>Less</span>
-              {[0, 1, 2, 3, 4].map((level) => (
-                <span
-                  key={level}
-                  className={`contribution-day contribution-level-${level}`}
-                  aria-hidden="true"
-                />
-              ))}
-              <span>More</span>
-              <span className="contribution-refresh">Synced hourly</span>
+            <div className="contribution-footer">
+              <span className="contribution-refresh">Updated hourly</span>
+              <div className="contribution-legend" aria-label="Contribution activity legend">
+                <span>Less</span>
+                {[0, 1, 2, 3, 4].map((level) => (
+                  <span key={level} className={`contribution-day contribution-level-${level}`} aria-hidden="true" />
+                ))}
+                <span>More</span>
+              </div>
             </div>
           </>
         ) : (
           <div className="contribution-unavailable">
             <p>GitHub activity is unavailable right now.</p>
             <a href={profileUrl} target="_blank" rel="noopener noreferrer">
-              View contributions on GitHub <span aria-hidden="true">↗</span>
+              View contributions on GitHub
             </a>
           </div>
         )}
@@ -239,11 +243,10 @@ export default async function ContributionsCalendar() {
     const currentYear = now.getUTCFullYear();
     const previousYear = currentYear - 1;
     const today = now.toISOString().slice(0, 10);
-    const currentHtml = await fetchYearContributions(currentYear, today);
-    const previousHtml = await fetchYearContributions(
-      previousYear,
-      `${previousYear}-12-31`,
-    );
+    const [currentHtml, previousHtml] = await Promise.all([
+      fetchYearContributions(currentYear, today),
+      fetchYearContributions(previousYear, `${previousYear}-12-31`),
+    ]);
 
     data = getContributionData(
       new Map([
