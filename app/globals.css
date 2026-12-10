@@ -183,10 +183,13 @@ h2 { max-width: 650px; margin-bottom: 0; font-size: clamp(2.15rem, 4vw, 3.6rem);
 .tour-visit-heading { display: flex; justify-content: space-between; align-items: end; gap: 28px; margin-bottom: 22px; }
 .tour-visit-heading h3 { margin: 0; font-size: clamp(1.45rem, 2.5vw, 2rem); font-weight: 600; }
 .tour-visit-heading > p { max-width: 300px; margin: 0; color: var(--muted); font-size: .875rem; }
+.tour-visit-heading.tour-certificate-heading { display: block; text-align: center; }
 .tour-photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 16px; }
 .tour-photo { min-width: 0; margin: 0; }
 .tour-photo-frame { position: relative; overflow: hidden; background: var(--bg-soft); }
 .tour-photo-frame img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 70%; }
+.tour-certificate-frame { max-width: 800px; margin-inline: auto; }
+.tour-certificate-frame > img { aspect-ratio: auto; object-fit: contain; }
 .tour-expand { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; color: #fff; background: rgba(8,13,22,.8); cursor: pointer; list-style: none; opacity: 0; transition: opacity .18s, background .18s; }
 .tour-expand::-webkit-details-marker { display: none; }
 .tour-photo:hover .tour-expand, .tour-expand:focus-visible { opacity: 1; }

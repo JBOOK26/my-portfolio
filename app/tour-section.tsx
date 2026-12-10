@@ -1,4 +1,6 @@
-import TourGallery from "./tour-gallery";
+import Image from "next/image";
+import tourCertificate from "../public/images/tour/certificate-of-completion.webp";
+import TourGallery, { TourPhotoLightbox } from "./tour-gallery";
 import { tourEvents, activeSystemsPhotos, jairosoftPhotos, central911Photos, pssoPhotos } from "./tour-data";
 
 const visitAnchors: Record<string, string> = {
@@ -7,6 +9,9 @@ const visitAnchors: Record<string, string> = {
   "Davao City Central Communication & Emergency Response Center": "central-911",
   "Public Safety & Security Office": "psso",
 };
+
+const certificateTitle = "Certificate of Completion";
+const certificateAlt = "Certificate from World of Adventures Travel and Tours awarded to Justin B. Bucod for completing the Davao educational tour on November 24, 2026.";
 
 export default function TourSection() {
   return (
@@ -50,6 +55,20 @@ export default function TourSection() {
       <section className="tour-visit" id="psso" aria-labelledby="psso-title">
         <div className="tour-visit-heading"><div><p className="section-kicker">EDUCATIONAL VISIT</p><h3 id="psso-title">Public Safety &amp; Security Office</h3></div><p>The final stop on the day tour.</p></div>
         <TourGallery photos={pssoPhotos} />
+      </section>
+
+      <section className="tour-visit" aria-labelledby="tour-certificate-title">
+        <div className="tour-visit-heading tour-certificate-heading">
+          <h3 id="tour-certificate-title">{certificateTitle}</h3>
+        </div>
+        <div className="tour-photo tour-photo-frame tour-certificate-frame">
+          <Image
+            src={tourCertificate}
+            alt={certificateAlt}
+            sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 864px) calc(100vw - 64px), 800px"
+          />
+          <TourPhotoLightbox src={tourCertificate} alt={certificateAlt} caption={certificateTitle} />
+        </div>
       </section>
     </section>
   );
