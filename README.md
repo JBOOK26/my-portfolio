@@ -4,7 +4,7 @@ A responsive portfolio and resume page built with Next.js App Router, React, Typ
 
 ## Requirements
 
-- Node.js 20.9 or later
+- Node.js 20.19+, 22.13+, or 24+
 - npm
 
 ## Run locally
@@ -45,7 +45,7 @@ Vercel is a straightforward option for this Next.js app:
 
 1. Push the repository to a Git provider.
 2. Import the repository in Vercel and keep the detected Next.js framework settings.
-3. Use `npm run build` as the build command; no environment variables are currently required.
+3. Use the install and build commands in `vercel.json`. No environment variables are required.
 4. Deploy, then add a custom domain in the hosting dashboard if you have one.
 5. Before sharing the URL, add real contact and project links and review the published page on mobile and desktop.
 
